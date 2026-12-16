@@ -37,7 +37,7 @@ MAP_BUILDER.use_trajectory_builder_2d = true
 
 -- Sensor setup (RPLidar C1: ~0.05 m to 12 m range, ~10 Hz)
 TRAJECTORY_BUILDER_2D.use_imu_data = false
-TRAJECTORY_BUILDER_2D.min_range = 0.15        -- ignore your own body/hands near the sensor
+TRAJECTORY_BUILDER_2D.min_range = 0.05        -- lidar's own limit; scan_self_filter removes the robot itself
 TRAJECTORY_BUILDER_2D.max_range = 12.0
 TRAJECTORY_BUILDER_2D.missing_data_ray_length = 3.0
 TRAJECTORY_BUILDER_2D.num_accumulated_range_data = 1

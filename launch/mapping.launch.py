@@ -25,6 +25,7 @@ from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDesc
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node, SetRemap
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -34,6 +35,8 @@ def generate_launch_description():
     cmd_vel_topic = LaunchConfiguration('cmd_vel_topic')
     tf_topic = LaunchConfiguration('tf_topic')
     tf_static_topic = LaunchConfiguration('tf_static_topic')
+    laser_x = LaunchConfiguration('laser_x')
+    laser_y = LaunchConfiguration('laser_y')
     laser_z = LaunchConfiguration('laser_z')
     laser_yaw = LaunchConfiguration('laser_yaw')
 
@@ -49,6 +52,13 @@ def generate_launch_description():
                                           'Keep it different from the robot\'s /group_4/tf'),
         DeclareLaunchArgument('tf_static_topic', default_value='/group_4/tf_local_static',
                               description='Static TF topic used by every node in this launch'),
+        # Lidar position relative to the robot's turning centre, measured by hand. Scan matching vs
+        # wheel odometry gave y = 0.045 instead. If it is wrong, turning on the spot looks like a
+        # circle, and the robot never settles on a goal.
+        DeclareLaunchArgument('laser_x', default_value='0.1475',
+                              description='Lidar offset forward of base_link in metres'),
+        DeclareLaunchArgument('laser_y', default_value='0.066',
+                              description='Lidar offset left of base_link in metres'),
         # Must be above 0: the local costmap's voxel grid starts at z=0, so a
         # laser at z=0 falls outside it and obstacles are never cleared.
         DeclareLaunchArgument('laser_z', default_value='0.1',
@@ -90,7 +100,7 @@ def generate_launch_description():
                 package='tf2_ros',
                 executable='static_transform_publisher',
                 name='base_to_laser',
-                arguments=['--x', '0', '--y', '0', '--z', laser_z,
+                arguments=['--x', laser_x, '--y', laser_y, '--z', laser_z,
                            '--roll', '0', '--pitch', '0', '--yaw', laser_yaw,
                            '--frame-id', 'base_link', '--child-frame-id', 'laser'],
             ),
@@ -114,7 +124,8 @@ def generate_launch_description():
                 parameters=[{'use_sim_time': False}],
                 arguments=['-configuration_directory', config_dir,
                            '-configuration_basename', 'navigation.lua'],
-                remappings=[('odom', odom_topic)],  # explicit, in case SetRemap is missed
+                remappings=[('odom', odom_topic),  # explicit, in case SetRemap is missed
+                            ('scan', '/scan_filtered')],
             ),
 
             # 5) Submaps -> /map occupancy grid

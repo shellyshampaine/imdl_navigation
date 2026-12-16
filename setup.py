@@ -13,6 +13,7 @@ setup(
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
         (os.path.join('share', package_name, 'config'), glob('config/*.lua') + glob('config/*.yaml')),
+        (os.path.join('share', package_name, 'maps'), glob('maps/*')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -22,5 +23,7 @@ setup(
     license='Apache-2.0',
     entry_points={'console_scripts': [
         'odom_to_tf = navigation.odom_to_tf:main',
+        'scan_self_filter = navigation.scan_self_filter:main',
+        'start_localization = navigation.start_localization:main',
     ]},
 )

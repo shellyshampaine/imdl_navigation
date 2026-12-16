@@ -105,6 +105,22 @@ def generate_launch_description():
                            '--frame-id', 'base_link', '--child-frame-id', 'laser'],
             ),
 
+            # 2b) /scan -> /scan_filtered without the robot's own body and arm. Sector measured with
+            # the arm in its driving position; measure again if the arm is carried differently.
+            Node(
+                package='navigation',
+                executable='scan_self_filter',
+                name='scan_self_filter',
+                output='screen',
+                parameters=[{
+                    'angle_from': -184.0,
+                    'angle_to': -96.0,
+                    'max_range': 0.35,
+                    'laser_yaw': ParameterValue(laser_yaw, value_type=float),
+                }],
+                remappings=[('scan', '/scan'), ('scan_filtered', '/scan_filtered')],
+            ),
+
             # 3) odom -> base_link from the robot's odometry (replaces the robot's own TF)
             Node(
                 package='navigation',
